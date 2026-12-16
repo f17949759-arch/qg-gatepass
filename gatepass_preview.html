@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QG Goods Dispatch Slip / Gate Pass</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Calibri, Arial, sans-serif; }
+  body { background: #eef2f6; padding: 16px; display: flex; justify-content: center; }
+  .slip { background: #fff; width: 100%; max-width: 650px; border: 2px solid #1F4E78; border-radius: 6px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  .header { background: #1F4E78; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+  .header h1 { font-size: 18px; letter-spacing: 0.5px; }
+  .badge { background: #FEE2E2; color: #B91C1C; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 4px; }
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #cbd5e1; }
+  .meta-item { padding: 9px 14px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; font-size: 13px; }
+  .meta-item span { color: #64748b; font-weight: 600; display: block; font-size: 11px; text-transform: uppercase; }
+  .meta-item strong { color: #0f172a; font-size: 14px; }
+  .section-bar { display: grid; grid-template-columns: 1fr 1fr; background: #1F4E78; color: #fff; font-size: 12px; font-weight: 700; }
+  .section-bar div { padding: 7px 14px; border-right: 1px solid #3b6998; }
+  .party-grid { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 2px solid #1F4E78; }
+  .party-col { padding: 10px 14px; border-right: 1px solid #cbd5e1; font-size: 13px; }
+  .party-col p { margin-bottom: 6px; color: #334155; }
+  .party-col b { color: #0f172a; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #1F4E78; color: #fff; text-align: left; padding: 8px 10px; font-size: 12px; }
+  td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; color: #1e293b; vertical-align: top; }
+  .footer-signs { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 28px 14px 14px; text-align: center; font-size: 12px; font-weight: 600; color: #334155; gap: 12px; }
+  .sign-line { border-top: 1px solid #475569; padding-top: 5px; }
+  .verified { background: #ecfdf5; color: #065f46; text-align: center; padding: 8px; font-size: 12px; font-weight: 700; border-top: 1px solid #a7f3d0; }
+</style>
+</head>
+<body>
+<div class="slip">
+  <div class="header">
+    <h1>QG GOODS DISPATCH SLIP / GATE PASS</h1>
+    <div class="badge">DIGITAL PREVIEW</div>
+  </div>
+  <div class="meta-grid">
+    <div class="meta-item"><span>Gate Pass No</span><strong id="gp">-</strong></div>
+    <div class="meta-item"><span>Date & Time</span><strong id="dt">-</strong></div>
+    <div class="meta-item"><span>Vehicle No</span><strong id="veh">-</strong></div>
+    <div class="meta-item"><span>Department</span><strong id="dept">-</strong></div>
+  </div>
+  <div class="section-bar">
+    <div>SENDER / DISPATCHED BY</div>
+    <div>RECEIVER / DESTINATION</div>
+  </div>
+  <div class="party-grid">
+    <div class="party-col">
+      <p><b>Name:</b> <span id="sname">-</span></p>
+      <p><b>Driver:</b> <span id="drv">-</span></p>
+      <p><b>Contact #:</b> <span id="scon">-</span></p>
+    </div>
+    <div class="party-col">
+      <p><b>Company:</b> <span id="rcomp">-</span></p>
+      <p><b>Contact Person:</b> <span id="rper">-</span></p>
+      <p><b>City:</b> <span id="city">-</span> | <b>#:</b> <span id="rcon">-</span></p>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr><th style="width:45px;">S.No</th><th>Item Description / Particulars</th><th style="width:75px;">Qty</th><th>Purpose / Remarks</th></tr>
+    </thead>
+    <tbody id="items-body"></tbody>
+  </table>
+  <div class="footer-signs">
+    <div class="sign-line">Prepared By</div>
+    <div class="sign-line">Security / Gate Officer</div>
+    <div class="sign-line">Receiver's Signature</div>
+  </div>
+  <div class="verified">✔ Verified Digital Dispatch Record — QG Gate Pass System</div>
+</div>
+<script>
+  const p = new URLSearchParams(window.location.search);
+  const set = (id, key) => { document.getElementById(id).textContent = p.get(key) || '-'; };
+  set('gp', 'gp');
+  document.getElementById('dt').textContent = (p.get('date') || '') + (p.get('time') ? ' | ' + p.get('time') : '');
+  set('veh', 'veh');
+  set('dept', 'dept');
+  set('sname', 'sname');
+  set('drv', 'drv');
+  set('scon', 'scon');
+  set('rcomp', 'rcomp');
+  set('rper', 'rper');
+  set('city', 'city');
+  set('rcon', 'rcon');
+
+  const tbody = document.getElementById('items-body');
+  const rawItems = p.get('items') || '';
+  if (rawItems) {
+    rawItems.split(';;').forEach((row, idx) => {
+      const [desc, qty, rem] = row.split('::');
+      if (desc && desc.trim()) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${idx+1}</td><td>${desc}</td><td>${qty || ''}</td><td>${rem || ''}</td>`;
+        tbody.appendChild(tr);
+      }
+    });
+  }
+</script>
+</body>
+</html>
